@@ -1,6 +1,6 @@
 personality = "pragmatic"
-model = "gpt-6.1-sol"
-model_reasoning_effort = "medium"
+model = "gpt-6.2-sol"
+model_reasoning_effort = "high"
 approval_policy = "on-request"
 approvals_reviewer = "user"
 check_for_update_on_startup = false
