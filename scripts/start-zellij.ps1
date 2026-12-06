@@ -23,9 +23,9 @@ if ((Test-Path $repoBin) -and -not (($env:PATH -split [System.IO.Path]::PathSepa
     $env:PATH = "$repoBin$([System.IO.Path]::PathSeparator)$env:PATH"
 }
 
-$zellij = Get-Command zellij.exe -CommandType Application -ErrorAction SilentlyContinue
+$zellij = Get-Command zellij.exe -CommandType Application -TotalCount 1 -ErrorAction SilentlyContinue
 if (-not $zellij) {
-    $zellij = Get-Command zellij -CommandType Application -ErrorAction Stop
+    $zellij = Get-Command zellij -CommandType Application -TotalCount 1 -ErrorAction Stop
 }
 $zellijConfigArgs = @()
 if (Test-Path $zellijConfigDir) {
