@@ -33,7 +33,7 @@ default_model="qwen4-35b-a3b-code"
 model="${QWEN_REMOTE_MODEL:-$default_model}"
 api_key="${QWEN_REMOTE_API_KEY:-local-vllm}"
 wait_seconds="${QWEN_REMOTE_TUNNEL_WAIT_SECONDS:-90}"
-max_output_tokens="${QWEN_CODE_MAX_OUTPUT_TOKENS:-4096}"
+max_output_tokens="${QWEN_CODE_MAX_OUTPUT_TOKENS:-8192}"
 safe_mode="${QWEN_CODE_SAFE_MODE:-0}"
 thinking_mode=0
 fast_mode=0
@@ -214,6 +214,18 @@ real_qwen="$(qwen_bin)" || {
 parsed_args=()
 while (($#)); do
     case "$1" in
+        --model|-m)
+            if (($# < 2)); then
+                printf '%s\n' '--model requires a model ID.' >&2
+                exit 2
+            fi
+            model="$2"
+            shift 2
+            ;;
+        --model=*)
+            model="${1#--model=}"
+            shift
+            ;;
         --coding)
             model="${QWEN_CODER_MODEL:-$default_model}"
             shift

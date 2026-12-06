@@ -3,17 +3,20 @@
     "openai": [
       {
         "id": "qwen4-35b-a3b-code",
-        "name": "weckerAA Qwen4 35B A3B Code",
+        "name": "weckerAA Qwen4 35B Code (128K)",
         "baseUrl": "http://127.0.0.1:18023/v1",
-        "description": "Qwen4 35B A3B Code profile served by the weckerAA model router.",
+        "description": "Qwen4 UD-Q4_K_M coding profile with a measured 128K server context.",
         "capabilities": {
           "agent": true
         },
         "envKey": "OPENAI_API_KEY",
         "generationConfig": {
-          "contextWindowSize": 49152,
+          "contextWindowSize": 131072,
+          "customHeaders": {
+            "X-Agents-Client": "qwen-code"
+          },
           "samplingParams": {
-            "max_tokens": 4096,
+            "max_tokens": 8192,
             "temperature": 0.2,
             "top_p": 0.8
           }
@@ -25,9 +28,9 @@
     "OPENAI_API_KEY": "local-vllm"
   },
   "generationConfig": {
-    "contextWindowSize": 49152,
+    "contextWindowSize": 131072,
     "samplingParams": {
-      "max_tokens": 4096,
+      "max_tokens": 8192,
       "temperature": 0.2,
       "top_p": 0.8
     }
@@ -41,14 +44,14 @@
     "name": "qwen4-35b-a3b-code",
     "baseUrl": "http://127.0.0.1:18023/v1",
     "generationConfig": {
-      "contextWindowSize": 49152,
+      "contextWindowSize": 131072,
       "samplingParams": {
-        "max_tokens": 4096,
+        "max_tokens": 8192,
         "temperature": 0.2,
         "top_p": 0.8
       }
     },
-    "sessionTokenLimit": 28000,
+    "sessionTokenLimit": -1,
     "skipStartupContext": true,
     "chatCompression": {
       "maxRecentFilesToRetain": 0,
@@ -57,7 +60,7 @@
     "reasoningEffort": "low"
   },
   "context": {
-    "autoCompactThreshold": 0.85
+    "autoCompactThreshold": 0.7
   },
   "tools": {
     "approvalMode": "auto-edit",
@@ -73,7 +76,10 @@
       "team_delete",
       "team_plan_approval",
       "create_sub_session"
-    ]
+    ],
+    "truncateToolOutputThreshold": 32000,
+    "truncateToolOutputLines": 500,
+    "toolOutputBatchBudget": 48000
   },
   "memory": {
     "enableManagedAutoMemory": false,
