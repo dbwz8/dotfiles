@@ -2,10 +2,10 @@
   "modelProviders": {
     "openai": [
       {
-        "id": "qwen3.8-27b",
-        "name": "weckerAA Qwen3.8 27B Code",
+        "id": "qwen4-35b-a3b-code",
+        "name": "weckerAA Qwen4 35B A3B Code",
         "baseUrl": "http://127.0.0.1:18023/v1",
-        "description": "Qwen3.8 27B image-aware Code profile selected through the weckerAA model router.",
+        "description": "Qwen4 35B A3B Code profile served by the weckerAA model router.",
         "capabilities": {
           "agent": true
         },
@@ -38,7 +38,7 @@
     }
   },
   "model": {
-    "name": "qwen3.8-27b",
+    "name": "qwen4-35b-a3b-code",
     "baseUrl": "http://127.0.0.1:18023/v1",
     "generationConfig": {
       "contextWindowSize": 49152,

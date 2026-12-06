@@ -5,9 +5,10 @@ $remoteHost = if ($env:QWEN_REMOTE_HOST) { $env:QWEN_REMOTE_HOST } else { "wecke
 $localBind = if ($env:QWEN_REMOTE_LOCAL_BIND) { $env:QWEN_REMOTE_LOCAL_BIND } else { "127.0.0.1" }
 $localPort = if ($env:QWEN_REMOTE_LOCAL_PORT) { [int]$env:QWEN_REMOTE_LOCAL_PORT } else { 18023 }
 $remoteBind = if ($env:QWEN_REMOTE_BIND_HOST) { $env:QWEN_REMOTE_BIND_HOST } else { "127.0.0.1" }
-$remotePort = if ($env:QWEN_REMOTE_PORT) { [int]$env:QWEN_REMOTE_PORT } else { 8023 }
+$remotePort = if ($env:QWEN_REMOTE_PORT) { [int]$env:QWEN_REMOTE_PORT } else { 8022 }
 $localDirectPort = if ($env:QWEN_LOCAL_PORT) { [int]$env:QWEN_LOCAL_PORT } else { $remotePort }
-$model = if ($env:QWEN_REMOTE_MODEL) { $env:QWEN_REMOTE_MODEL } else { "qwen3.6-27b" }
+$defaultModel = "qwen4-35b-a3b-code"
+$model = if ($env:QWEN_REMOTE_MODEL) { $env:QWEN_REMOTE_MODEL } else { $defaultModel }
 $apiKey = if ($env:QWEN_REMOTE_API_KEY) { $env:QWEN_REMOTE_API_KEY } else { "local-vllm" }
 $waitSeconds = if ($env:QWEN_REMOTE_TUNNEL_WAIT_SECONDS) { [int]$env:QWEN_REMOTE_TUNNEL_WAIT_SECONDS } else { 30 }
 $maxOutputTokens = if ($env:QWEN_CODE_MAX_OUTPUT_TOKENS) { $env:QWEN_CODE_MAX_OUTPUT_TOKENS } else { "8192" }
@@ -108,7 +109,7 @@ foreach ($arg in $args) {
 
     switch ($arg) {
         "--coding" {
-            $model = if ($env:QWEN_CODER_MODEL) { $env:QWEN_CODER_MODEL } else { "qwen3.6-27b" }
+            $model = if ($env:QWEN_CODER_MODEL) { $env:QWEN_CODER_MODEL } else { $defaultModel }
         }
         "--thinking" {
             $thinkingMode = $true
@@ -117,7 +118,7 @@ foreach ($arg in $args) {
             } elseif ($env:QWEN_DEBUG_MODEL) {
                 $env:QWEN_DEBUG_MODEL
             } else {
-                "qwq-32b"
+                $defaultModel
             }
         }
         "--local" {
