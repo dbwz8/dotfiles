@@ -33,7 +33,7 @@ default_model="qwen4-35b-a3b-code"
 model="${QWEN_REMOTE_MODEL:-$default_model}"
 api_key="${QWEN_REMOTE_API_KEY:-local-vllm}"
 wait_seconds="${QWEN_REMOTE_TUNNEL_WAIT_SECONDS:-90}"
-max_output_tokens="${QWEN_CODE_MAX_OUTPUT_TOKENS:-8192}"
+max_output_tokens="${QWEN_CODE_MAX_OUTPUT_TOKENS:-32768}"
 safe_mode="${QWEN_CODE_SAFE_MODE:-0}"
 thinking_mode=0
 fast_mode=0
@@ -107,7 +107,7 @@ ensure_managed_config_link
 trap restore_managed_config_link EXIT
 
 enable_reasoning_settings() {
-    local temporary_config
+    local temporary_config wire_effort thinking_budget
 
     if ! command -v jq >/dev/null 2>&1; then
         printf '%s\n' 'jq is required for qwen reasoning overrides.' >&2
@@ -115,7 +115,30 @@ enable_reasoning_settings() {
     fi
 
     temporary_config="$(mktemp "${qwen_config_source}.reasoning.XXXXXX")"
-    if [[ "${fast_mode}" = "1" ]]; then
+    if [[ "${model}" == qwen4-* ]]; then
+        wire_effort="${reasoning_effort:-high}"
+        if [[ "${fast_mode}" = "1" ]]; then wire_effort=off; fi
+        case "$wire_effort" in
+            off) thinking_budget=0 ;;
+            low) thinking_budget=2048 ;;
+            medium|high) wire_effort=high; thinking_budget=8192 ;;
+            xhigh) thinking_budget=16384 ;;
+        esac
+        jq --arg model "${model}" --arg base_url "${base_url}" \
+            --arg effort "$wire_effort" --argjson budget "$thinking_budget" '
+            .model.name = $model
+            | .model.baseUrl = $base_url
+            | (if $effort == "off" then del(.model.reasoningEffort)
+               else .model.reasoningEffort = $effort end)
+            | (.modelProviders.openai[]? | select(.id == $model) | .baseUrl) = $base_url
+            | (.modelProviders.openai[]? | select(.id == $model)
+               | .generationConfig.extra_body.chat_template_kwargs.reasoning_effort) = $effort
+            | (.modelProviders.openai[]? | select(.id == $model)
+               | .generationConfig.extra_body.chat_template_kwargs.enable_thinking) = ($effort != "off")
+            | (.modelProviders.openai[]? | select(.id == $model)
+               | .generationConfig.extra_body.reasoning_budget_tokens) = $budget
+        ' "${qwen_config_source}" > "${temporary_config}"
+    elif [[ "${fast_mode}" = "1" ]]; then
         jq --arg model "${model}" --arg base_url "${base_url}" '
             .model.name = $model
             | .model.baseUrl = $base_url
@@ -140,10 +163,10 @@ print_wrapper_help() {
         '' \
         'Qwen wrapper options:' \
         '  --reasoning xhigh    Highest Qwen Code effort setting.' \
-        '  --reasoning high     Alias for xhigh.' \
-        '  --reasoning medium   Moderate Qwen Code effort setting.' \
+        '  --reasoning high     High thinking (8K reasoning budget for Qwen4).' \
+        '  --reasoning medium   Compatibility alias for high on Qwen4.' \
         '  --reasoning low      Minimal Qwen Code effort setting.' \
-        '  --reasoning off      Disable the Qwen Code effort override (default).' \
+        '  --reasoning off      Disable thinking on Qwen4; default is low.' \
         '  --fast               Alias for --reasoning off.' \
         ''
 }
@@ -155,7 +178,7 @@ set_reasoning_effort() {
                 printf '%s\n' '--reasoning cannot be combined with --fast.' >&2
                 exit 2
             fi
-            reasoning_effort="xhigh"
+            reasoning_effort="$1"
             ;;
         medium|low)
             if [[ "${fast_mode}" = "1" ]]; then
@@ -333,7 +356,11 @@ case "${1:-}" in
 esac
 
 if [[ "${thinking_mode}" = "0" && "${fast_mode}" = "0" && -z "${reasoning_effort}" ]]; then
-    fast_mode=1
+    if [[ "${model}" == qwen4-* ]]; then
+        reasoning_effort=low
+    else
+        fast_mode=1
+    fi
 fi
 
 case "$server_mode" in
@@ -349,7 +376,7 @@ case "$server_mode" in
         ;;
 esac
 
-if [[ "${fast_mode}" = "1" || -n "${reasoning_effort}" ]]; then
+if [[ "${model}" == qwen4-* || "${fast_mode}" = "1" || -n "${reasoning_effort}" ]]; then
     enable_reasoning_settings
 fi
 

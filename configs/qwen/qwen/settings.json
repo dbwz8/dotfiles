@@ -16,9 +16,17 @@
             "X-Agents-Client": "qwen-code"
           },
           "samplingParams": {
-            "max_tokens": 8192,
+            "max_tokens": 32768,
             "temperature": 0.2,
             "top_p": 0.8
+          },
+          "extra_body": {
+            "chat_template_kwargs": {
+              "reasoning_effort": "low",
+              "preserve_thinking": true,
+              "enable_thinking": true
+            },
+            "reasoning_budget_tokens": 2048
           }
         }
       }
@@ -30,9 +38,17 @@
   "generationConfig": {
     "contextWindowSize": 131072,
     "samplingParams": {
-      "max_tokens": 8192,
+      "max_tokens": 32768,
       "temperature": 0.2,
       "top_p": 0.8
+    },
+    "extra_body": {
+      "chat_template_kwargs": {
+        "reasoning_effort": "low",
+        "preserve_thinking": true,
+        "enable_thinking": true
+      },
+      "reasoning_budget_tokens": 2048
     }
   },
   "security": {
@@ -46,9 +62,17 @@
     "generationConfig": {
       "contextWindowSize": 131072,
       "samplingParams": {
-        "max_tokens": 8192,
+        "max_tokens": 32768,
         "temperature": 0.2,
         "top_p": 0.8
+      },
+      "extra_body": {
+        "chat_template_kwargs": {
+          "reasoning_effort": "low",
+          "preserve_thinking": true,
+          "enable_thinking": true
+        },
+        "reasoning_budget_tokens": 2048
       }
     },
     "sessionTokenLimit": -1,
@@ -60,7 +84,7 @@
     "reasoningEffort": "low"
   },
   "context": {
-    "autoCompactThreshold": 0.7
+    "autoCompactThreshold": 0.6
   },
   "tools": {
     "approvalMode": "auto-edit",
