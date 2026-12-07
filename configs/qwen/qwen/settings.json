@@ -114,7 +114,8 @@
   },
   "$version": 4,
   "ui": {
-    "autoModeAcknowledged": true
+    "autoModeAcknowledged": true,
+    "showToolCallDetails": false
   },
   "permissions": {
     "allow": [
